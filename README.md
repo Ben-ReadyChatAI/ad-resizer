@@ -1,57 +1,40 @@
 # Ad Resizer
 
-Redesign any ad for every Meta (Facebook/Instagram) format using Gemini AI.
-
-Feed one source image in, get perfectly composed versions out — at every aspect ratio Meta needs. No more manually cropping and hoping the text doesn't get cut off.
-
-## The Problem
-
-Meta runs your ads across a dozen placements — feed squares, vertical posts, Stories, Reels, landscape banners. Each one crops differently. You either:
-
-1. Manually create 5+ versions of every ad (tedious)
-2. Let Meta auto-crop and hope for the best (your headline gets chopped)
-3. Use this tool and let AI redesign each format natively
-
-## What It Does
-
-Ad Resizer analyzes your original ad — every word of text, brand colors, layout, typography — then generates new versions purpose-built for each Meta format. Text stays accurate. Branding stays consistent. Layouts are recomposed, not just stretched.
-
-### Supported Formats
-
-| Format | Size | Ratio | Use Case |
-|--------|------|-------|----------|
-| Feed Square | 1080x1080 | 1:1 | Facebook/Instagram feed |
-| Feed Vertical | 1080x1350 | 4:5 | Instagram feed (tall) |
-| Stories/Reels | 1080x1920 | 9:16 | Stories, Reels, full-screen |
-| Feed Landscape | 1200x628 | 1.91:1 | Facebook feed, link ads |
-| Marketplace | 1200x1200 | 1:1 | Facebook Marketplace |
-
-### Four Modes
-
-- **Multi-format** (default) — AI generates a unique version for each format
-- **Safe-zone** — AI creates one master image with all content centered in a crop-safe zone
-- **Outpaint** — Places your original in the center, fills the bleed with a blurred version (no AI needed, instant)
-- **Blend** — AI generates a matching background, then composites your original on top with feathered edges
-
-## Setup
-
-### 1. Install dependencies
+One command. Every Meta ad ratio. Done.
 
 ```bash
-pip install Pillow google-genai
+python src/ad_resizer.py my-ad.png
 ```
 
-Or using the requirements file:
+That single command takes your source ad and generates all 5 Meta ad formats at once — properly composed, not just cropped or stretched.
+
+## Why This Exists
+
+When you run Meta ads, your creative gets placed across Facebook feeds, Instagram feeds, Stories, Reels, Marketplace, and landscape banners. Each placement has a different aspect ratio, and Meta will auto-crop your image to fit.
+
+The result: headlines get cut off, CTAs disappear, layouts look broken.
+
+Your options are to manually resize every ad into 5+ versions, or let Meta butcher them. This tool gives you a third option — feed in one ad, get back all 5 Meta ratios with the layout intelligently recomposed by AI.
+
+## Every Meta Ad Ratio
+
+| Format | Pixels | Ratio | Where It Runs |
+|--------|--------|-------|---------------|
+| **Feed Square** | 1080x1080 | 1:1 | Facebook feed, Instagram feed, right column |
+| **Feed Vertical** | 1080x1350 | 4:5 | Instagram feed (takes up more screen = better engagement) |
+| **Stories / Reels** | 1080x1920 | 9:16 | Instagram Stories, Facebook Stories, Reels |
+| **Feed Landscape** | 1200x628 | 1.91:1 | Facebook feed link ads, audience network |
+| **Marketplace** | 1200x1200 | 1:1 | Facebook Marketplace listings |
+
+## Quick Start
+
+### 1. Install
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Get a Gemini API key
-
-Get a free key at [Google AI Studio](https://aistudio.google.com/apikey).
-
-### 3. Set your API key
+### 2. Add your Gemini API key
 
 Create a `.env` file in the project root:
 
@@ -59,15 +42,26 @@ Create a `.env` file in the project root:
 GEMINI_API_KEY=your_key_here
 ```
 
-Or set it as an environment variable:
+Get a free key at [Google AI Studio](https://aistudio.google.com/apikey).
+
+### 3. Generate all Meta ad ratios
 
 ```bash
-export GEMINI_API_KEY=your_key_here
+python src/ad_resizer.py my-ad.png
 ```
+
+That's it. All 5 formats land in the `output/` folder, ready to upload to Ads Manager.
+
+## How It Works
+
+1. **Analyzes** your ad — extracts every word of text, brand colors, typography, layout, and visual style
+2. **Redesigns** each format from scratch — the AI recomposes the layout natively for each ratio instead of just cropping
+3. **Preserves text exactly** — headlines, CTAs, fine print are reproduced verbatim
+4. **Resizes to exact pixels** — output matches Meta's spec precisely, no distortion
 
 ## Usage
 
-### Generate all 5 formats
+### Generate all formats (the main use case)
 
 ```bash
 python src/ad_resizer.py my-ad.png
@@ -76,72 +70,69 @@ python src/ad_resizer.py my-ad.png
 ### Pick specific formats
 
 ```bash
-python src/ad_resizer.py my-ad.png --formats feed-square story landscape
+python src/ad_resizer.py my-ad.png --formats feed-square story
+python src/ad_resizer.py my-ad.png --formats feed-vertical landscape
 ```
 
-### Safe-zone mode (one image, all placements)
+### Verify text accuracy
+
+Add `--verify` to have the AI check that all text was reproduced correctly:
 
 ```bash
-python src/ad_resizer.py my-ad.png --safe-zone          # 4:5 canvas
-python src/ad_resizer.py my-ad.png --safe-zone full      # 9:16 canvas (covers Stories/Reels)
+python src/ad_resizer.py my-ad.png --verify
 ```
 
-### Outpaint mode (instant, no AI calls)
+### Preview the analysis without generating
 
 ```bash
-python src/ad_resizer.py my-ad.png --outpaint            # 4:5 with blurred bleed
-python src/ad_resizer.py my-ad.png --outpaint full        # 9:16 with blurred bleed
+python src/ad_resizer.py my-ad.png --dry-run
 ```
 
-### Blend mode (AI background + original foreground)
+### Alternative modes
+
+If you'd rather not have the AI fully regenerate your ad, there are three other approaches:
+
+**Safe-zone** — AI creates one master image with all content centered so Meta's auto-crop can't cut anything important:
+
+```bash
+python src/ad_resizer.py my-ad.png --safe-zone          # 4:5 master
+python src/ad_resizer.py my-ad.png --safe-zone full      # 9:16 master (covers Stories/Reels)
+```
+
+**Outpaint** — Places your original ad in the center and fills the extra space with a blurred version. Instant, no AI calls:
+
+```bash
+python src/ad_resizer.py my-ad.png --outpaint            # 4:5 canvas
+python src/ad_resizer.py my-ad.png --outpaint full        # 9:16 canvas
+```
+
+**Blend** — AI generates a matching background/gradient, then composites your original on top with feathered edges:
 
 ```bash
 python src/ad_resizer.py my-ad.png --blend               # 4:5 canvas
 python src/ad_resizer.py my-ad.png --blend full           # 9:16 canvas
 ```
 
-### Verify text accuracy
-
-```bash
-python src/ad_resizer.py my-ad.png --verify
-```
-
-### Preview analysis without generating
-
-```bash
-python src/ad_resizer.py my-ad.png --dry-run
-```
-
 ### All options
 
 ```
-usage: ad_resizer.py [-h] [-s [{feed,full}]] [--outpaint [{feed,full}]]
-                     [--blend [{feed,full}]] [-f FORMATS] [-o OUTPUT]
-                     [-v] [--dry-run] [-q QUALITY] [--model MODEL] input
+python src/ad_resizer.py [input] [options]
 
 Options:
-  input                   Path to the source ad image
-  -s, --safe-zone         Generate one crop-safe master image (feed or full)
-  --outpaint              Blurred bleed fill, no AI needed (feed or full)
-  --blend                 AI background + feathered original (feed or full)
-  -f, --formats           Target formats: feed-square, feed-vertical, story, landscape, marketplace, all
-  -o, --output            Output directory (default: output/)
-  -v, --verify            Verify text accuracy in generated images
-  --dry-run               Analyze only, skip generation
-  -q, --quality           JPEG quality 1-100 (default 95, use 100 for PNG)
-  --model                 Override Gemini model (default: gemini-2.5-flash-image)
+  -f, --formats       feed-square, feed-vertical, story, landscape, marketplace, all (default: all)
+  -s, --safe-zone     One crop-safe master image (feed or full)
+  --outpaint          Blurred bleed fill, no AI needed (feed or full)
+  --blend             AI background + feathered original (feed or full)
+  -o, --output        Output directory (default: output/)
+  -v, --verify        Check text accuracy in generated images
+  --dry-run           Analyze only, skip generation
+  -q, --quality       JPEG quality 1-100 (default: 95, use 100 for PNG)
+  --model             Gemini model override (default: gemini-2.5-flash-image)
 ```
-
-## How It Works
-
-1. **Analyze** — Sends your ad to Gemini to extract every piece of text, brand elements, colors, layout, and visual style
-2. **Generate** — For each target format, prompts Gemini to redesign the ad natively at that aspect ratio, preserving all text verbatim
-3. **Resize** — Scales the AI output to exact pixel dimensions using cover-crop (no distortion)
-4. **Verify** (optional) — Sends each result back to Gemini to check text accuracy against the original
 
 ## Requirements
 
 - Python 3.10+
-- [Pillow](https://pypi.org/project/Pillow/) for image processing
-- [google-genai](https://pypi.org/project/google-genai/) for Gemini API access
-- A [Gemini API key](https://aistudio.google.com/apikey) (free tier available)
+- [Pillow](https://pypi.org/project/Pillow/)
+- [google-genai](https://pypi.org/project/google-genai/)
+- [Gemini API key](https://aistudio.google.com/apikey) (free tier available)
