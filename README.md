@@ -1,30 +1,30 @@
 # Ad Resizer
 
-One command. Every Meta ad ratio. Done.
+One command. All 3 Meta ad ratios. Done.
 
 ```bash
-python src/ad_resizer.py my-ad.png
+python src/ad_resizer.py my-ad.png --formats feed-square feed-vertical story
 ```
 
-That single command takes your source ad and generates all 5 Meta ad formats at once — properly composed, not just cropped or stretched.
+That single command takes your source ad and generates all 3 Meta ad formats at once — properly composed, not just cropped or stretched.
 
 ## Why This Exists
 
-When you run Meta ads, your creative gets placed across Facebook feeds, Instagram feeds, Stories, Reels, Marketplace, and landscape banners. Each placement has a different aspect ratio, and Meta will auto-crop your image to fit.
+Meta runs your ads across three aspect ratios: square feeds, vertical feeds, and full-screen Stories/Reels. Each one crops differently, and Meta will auto-crop your image to fit.
 
 The result: headlines get cut off, CTAs disappear, layouts look broken.
 
-Your options are to manually resize every ad into 5+ versions, or let Meta butcher them. This tool gives you a third option — feed in one ad, get back all 5 Meta ratios with the layout intelligently recomposed by AI.
+Your options are to manually resize every ad into 3 versions, or let Meta butcher them. This tool gives you a third option — feed in one ad, get back all 3 Meta ratios with the layout intelligently recomposed by AI.
 
-## Every Meta Ad Ratio
+## The 3 Meta Ad Ratios
 
 | Format | Pixels | Ratio | Where It Runs |
 |--------|--------|-------|---------------|
-| **Feed Square** | 1080x1080 | 1:1 | Facebook feed, Instagram feed, right column |
+| **Feed Square** | 1080x1080 | 1:1 | Facebook feed, Instagram feed |
 | **Feed Vertical** | 1080x1350 | 4:5 | Instagram feed (takes up more screen = better engagement) |
 | **Stories / Reels** | 1080x1920 | 9:16 | Instagram Stories, Facebook Stories, Reels |
-| **Feed Landscape** | 1200x628 | 1.91:1 | Facebook feed link ads, audience network |
-| **Marketplace** | 1200x1200 | 1:1 | Facebook Marketplace listings |
+
+These three ratios cover every major Meta ad placement.
 
 ## Quick Start
 
@@ -44,13 +44,13 @@ GEMINI_API_KEY=your_key_here
 
 Get a free key at [Google AI Studio](https://aistudio.google.com/apikey).
 
-### 3. Generate all Meta ad ratios
+### 3. Generate all 3 Meta ad ratios
 
 ```bash
-python src/ad_resizer.py my-ad.png
+python src/ad_resizer.py my-ad.png --formats feed-square feed-vertical story
 ```
 
-That's it. All 5 formats land in the `output/` folder, ready to upload to Ads Manager.
+All 3 formats land in the `output/` folder, ready to upload to Ads Manager.
 
 ## How It Works
 
@@ -61,17 +61,17 @@ That's it. All 5 formats land in the `output/` folder, ready to upload to Ads Ma
 
 ## Usage
 
-### Generate all formats (the main use case)
+### Generate all 3 Meta ratios (the main use case)
 
 ```bash
-python src/ad_resizer.py my-ad.png
+python src/ad_resizer.py my-ad.png --formats feed-square feed-vertical story
 ```
 
-### Pick specific formats
+### Just one or two formats
 
 ```bash
 python src/ad_resizer.py my-ad.png --formats feed-square story
-python src/ad_resizer.py my-ad.png --formats feed-vertical landscape
+python src/ad_resizer.py my-ad.png --formats feed-vertical
 ```
 
 ### Verify text accuracy
@@ -79,7 +79,7 @@ python src/ad_resizer.py my-ad.png --formats feed-vertical landscape
 Add `--verify` to have the AI check that all text was reproduced correctly:
 
 ```bash
-python src/ad_resizer.py my-ad.png --verify
+python src/ad_resizer.py my-ad.png --formats feed-square feed-vertical story --verify
 ```
 
 ### Preview the analysis without generating
